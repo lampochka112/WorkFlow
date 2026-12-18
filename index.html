@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WorkFlow — канбан-трекер задач · портфолио-проект</title>
+<meta name="description" content="WorkFlow: Node.js, Express, PostgreSQL, Docker Compose, Playwright E2E. Архитектура, тесты, метрики и компромиссы.">
+<style>
+:root{--bg:#eef1f5;--panel:#fff;--ink:#14202e;--muted:#4a5a6b;--line:#c9d2dc;--accent:#1d4ed8;--accent-ink:#fff;--code:#e4e9f0;--ok:#166534;--todo:#92400e}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1722;--panel:#162231;--ink:#e6edf5;--muted:#a3b2c3;--line:#2b3b4e;--accent:#7aa2ff;--accent-ink:#0f1722;--code:#1d2b3c;--ok:#6ee7a0;--todo:#fbbf6a}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:1rem}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.2;margin:0 0 .6rem}
+h1{font-size:clamp(2.2rem,5vw,3.4rem)}
+h2{font-size:1.7rem;padding-top:.5rem}
+h3{font-size:1.15rem}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+.skip{position:absolute;left:-999px;top:0;background:var(--panel);padding:.5rem 1rem;z-index:9}.skip:focus{left:0}
+.wrap{display:grid;grid-template-columns:220px minmax(0,1fr);gap:2.5rem;max-width:1100px;margin:0 auto;padding:1.5rem}
+nav.toc{position:sticky;top:1rem;align-self:start;font-size:.95rem}
+nav.toc strong{display:block;font-family:Georgia,serif;font-size:1.2rem;margin-bottom:.5rem}
+nav.toc ul{list-style:none;margin:0;padding:0;border-left:2px solid var(--line)}
+nav.toc a{display:block;padding:.2rem .8rem;color:var(--muted);text-decoration:none}
+nav.toc a:hover{color:var(--accent)}
+main{max-width:74ch;min-width:0}
+section{margin-bottom:3rem}
+p{margin:.4rem 0 .9rem}
+.lead{font-size:1.2rem;color:var(--muted)}
+.links{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0 1.5rem}
+.btn{display:inline-block;padding:.5rem 1rem;border-radius:6px;border:1px solid var(--accent);text-decoration:none;font-weight:600}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin:1.2rem 0}
+.col{background:var(--code);border-radius:8px;padding:.6rem}
+.col h3{font-family:system-ui,sans-serif;font-size:.95rem;margin:0 0 .5rem}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:.4rem .6rem;margin-bottom:.4rem;font-size:.9rem;line-height:1.35}
+.card small{display:block;color:var(--muted)}
+pre,code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9rem}
+code{background:var(--code);padding:.1rem .35rem;border-radius:4px}
+pre{background:var(--code);padding:.9rem 1rem;border-radius:8px;overflow-x:auto;margin:.6rem 0 1rem}
+pre code{background:none;padding:0}
+.scroll{overflow-x:auto;margin:.6rem 0 1rem}
+table{border-collapse:collapse;width:100%;font-size:.95rem;background:var(--panel)}
+th,td{border:1px solid var(--line);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.diagram{width:100%;height:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.diagram text{fill:var(--ink);font:14px system-ui,sans-serif}
+.diagram .box{fill:var(--code);stroke:var(--line)}
+.diagram .arrow{stroke:var(--accent);stroke-width:2;fill:none}
+.diagram .tip{fill:var(--accent)}
+ul.check{list-style:none;padding:0;margin:.4rem 0 1rem}
+ul.check li{padding-left:1.7rem;position:relative;margin:.25rem 0}
+ul.check li::before{position:absolute;left:0;font-weight:700}
+ul.check li.ok::before{content:"✓";color:var(--ok)}
+ul.check li.todo::before{content:"○";color:var(--todo)}
+details{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:.6rem 1rem;margin:.5rem 0}
+summary{cursor:pointer;font-weight:600}
+ol.timeline{list-style:none;margin:0;padding:0;border-left:2px solid var(--line)}
+ol.timeline li{padding:0 0 1rem 1rem;position:relative}
+ol.timeline li::before{content:"";position:absolute;left:-6px;top:.55rem;width:10px;height:10px;border-radius:50%;background:var(--accent)}
+ol.timeline b{display:block}
+footer{border-top:1px solid var(--line);padding-top:1rem;color:var(--muted);font-size:.9rem}
+@media (max-width:820px){.wrap{grid-template-columns:1fr;gap:1rem}nav.toc{position:static}nav.toc ul{display:flex;flex-wrap:wrap;border:0;gap:.2rem .6rem}nav.toc a{padding:.1rem 0}.board{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Перейти к содержимому</a>
+<div class="wrap">
+<nav class="toc" aria-label="Разделы">
+<strong>WorkFlow</strong>
+<ul>
+<li><a href="#problem">Проблема и решение</a></li>
+<li><a href="#stack">Стек</a></li>
+<li><a href="#start">Быстрый старт</a></li>
+<li><a href="#architecture">Архитектура</a></li>
+<li><a href="#security">Безопасность</a></li>
+<li><a href="#a11y">Доступность</a></li>
+<li><a href="#testing">Тестирование</a></li>
+<li><a href="#perf">Производительность</a></li>
+<li><a href="#hard">Сложные места</a></li>
+<li><a href="#tradeoffs">Компромиссы</a></li>
+<li><a href="#audit">Release audit</a></li>
+<li><a href="#demo">Demo за 5 минут</a></li>
+<li><a href="#repo">Репозиторий</a></li>
+</ul>
+</nav>
+
+<main id="main" tabindex="-1">
+<header>
+<h1>WorkFlow</h1>
+<p class="lead">Личная канбан-доска с аккаунтами: у каждого человека свои задачи, данные в PostgreSQL, управление с клавиатуры. Запускается двумя командами.</p>
+<div class="links">
+<a class="btn primary" href="#start">Запустить локально</a>
+<a class="btn" href="#demo">Demo-сценарий</a>
+</div>
+<div class="board" role="img" aria-label="Пример доски: три колонки с демо-задачами">
+<div class="col"><h3>К выполнению</h3><div class="card">Подготовить README и demo</div><div class="card">Проверить доступность с клавиатуры<small>Приоритет: низкий</small></div></div>
+<div class="col"><h3>В работе</h3><div class="card">Реализовать REST API<small>Приоритет: высокий</small></div><div class="card">Написать E2E-тесты</div></div>
+<div class="col"><h3>Готово</h3><div class="card">Собрать требования</div><div class="card">Нарисовать схему БД</div></div>
+</div>
+<p>Демо-вход: <code>demo@workflow.example</code> / <code>Demo12345!</code> (публичный аккаунт с вымышленными данными).</p>
+</header>
+
+<section id="problem">
+<h2>Проблема и решение</h2>
+<p>Личные задачи теряются в заметках и мессенджерах. Нужен минимальный инструмент, где у каждого своя изолированная доска, данные хранятся надёжно, а интерфейс доступен с клавиатуры и для экранных дикторов.</p>
+<ul>
+<li>Регистрация и вход; пароли хранятся как bcrypt-хэши, сессия — в <code>HttpOnly</code>-cookie.</li>
+<li>REST API для задач с валидацией; владелец проверяется в каждом запросе.</li>
+<li>Три колонки: «К выполнению», «В работе», «Готово». Перенос — кнопками, а не drag-and-drop: так доска работает без мыши.</li>
+<li>PostgreSQL — единственный источник правды; схема с <code>CHECK</code>-ограничениями и индексом под главный запрос.</li>
+</ul>
+</section>
+
+<section id="stack">
+<h2>Стек</h2>
+<div class="scroll"><table>
+<tr><th>Слой</th><th>Технологии</th></tr>
+<tr><td>Backend</td><td>Node.js 20, Express 4, pg, bcryptjs, jsonwebtoken, helmet, express-rate-limit</td></tr>
+<tr><td>Frontend</td><td>HTML, CSS, vanilla JS (без сборки)</td></tr>
+<tr><td>База данных</td><td>PostgreSQL 16</td></tr>
+<tr><td>Инфраструктура</td><td>Docker, Docker Compose, GitHub Actions</td></tr>
+<tr><td>Тесты</td><td>Playwright (E2E), @axe-core/playwright (доступность)</td></tr>
+</table></div>
+</section>
+
+<section id="start">
+<h2>Быстрый старт</h2>
+<p>Нужны Docker и Node.js 20+ (Node — только для генерации <code>.env</code>).</p>
+<pre><code>git clone https://github.com/lampochka112/workflow.git workflow &amp;&amp; cd workflow
+node scripts/setup-env.js     # .env со случайными секретами
+docker compose up --build     # приложение + PostgreSQL</code></pre>
+<p>Откройте <code>http://localhost:3000</code>. Проверка: <code>curl localhost:3000/healthz</code> → <code>{"status":"ok"}</code>. Сброс данных: <code>docker compose down -v</code>.</p>
+<details><summary>Переменные окружения</summary>
+<div class="scroll"><table>
+<tr><th>Переменная</th><th>Назначение</th><th>По умолчанию</th></tr>
+<tr><td><code>DATABASE_URL</code></td><td>подключение к PostgreSQL</td><td>обязательна</td></tr>
+<tr><td><code>JWT_SECRET</code></td><td>секрет сессий, ≥ 32 символов</td><td>обязателен</td></tr>
+<tr><td><code>COOKIE_SECURE</code></td><td><code>true</code> за HTTPS</td><td><code>false</code></td></tr>
+<tr><td><code>SEED_DEMO</code></td><td>создать демо-аккаунт</td><td><code>false</code> (в compose — <code>true</code>)</td></tr>
+<tr><td><code>AUTH_RATE_MAX</code></td><td>лимит запросов <code>/api/auth</code> за 15 минут с IP</td><td><code>50</code></td></tr>
+</table></div>
+<p>Приложение не стартует без секретов и не имеет для них значений по умолчанию.</p>
+</details>
+<details><summary>API</summary>
+<div class="scroll"><table>
+<tr><th>Метод</th><th>Путь</th><th>Описание</th></tr>
+<tr><td>POST</td><td><code>/api/auth/register</code>, <code>/login</code>, <code>/logout</code></td><td>аккаунт и сессия</td></tr>
+<tr><td>GET</td><td><code>/api/me</code></td><td>текущий пользователь</td></tr>
+<tr><td>GET, POST</td><td><code>/api/tasks</code></td><td>список, создание</td></tr>
+<tr><td>PATCH, DELETE</td><td><code>/api/tasks/:id</code></td><td>изменение, удаление своих задач</td></tr>
+<tr><td>GET</td><td><code>/healthz</code></td><td>проверка приложения и БД</td></tr>
+</table></div>
+</details>
+</section>
+
+<section id="architecture">
+<h2>Архитектура</h2>
+<svg class="diagram" viewBox="0 0 640 170" role="img" aria-label="Браузер обращается к Express по HTTP и JSON, Express обращается к PostgreSQL через пул соединений">
+<defs><marker id="ah" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path class="tip" d="M0 0L10 4L0 8z"/></marker></defs>
+<rect class="box" x="15" y="45" width="150" height="70" rx="8"/><text x="90" y="75" text-anchor="middle">Браузер</text><text x="90" y="97" text-anchor="middle">HTML + JS</text>
+<rect class="box" x="245" y="25" width="190" height="110" rx="8"/><text x="340" y="55" text-anchor="middle">Express</text><text x="340" y="77" text-anchor="middle">helmet · rate limit</text><text x="340" y="99" text-anchor="middle">auth · tasks</text><text x="340" y="121" text-anchor="middle">статика</text>
+<rect class="box" x="515" y="45" width="110" height="70" rx="8"/><text x="570" y="75" text-anchor="middle">PostgreSQL</text><text x="570" y="97" text-anchor="middle">16</text>
+<path class="arrow" d="M165 80H243" marker-end="url(#ah)"/><path class="arrow" d="M435 80H513" marker-end="url(#ah)"/>
+<text x="204" y="68" text-anchor="middle" font-size="12">JSON + cookie</text><text x="474" y="68" text-anchor="middle" font-size="12">SQL (pg)</text>
+</svg>
+<p>Два контейнера в Docker Compose: приложение (отдаёт и статику, и API) и PostgreSQL с томом <code>pgdata</code>. Зависимости передаются параметрами: <code>createApp(pool, config)</code>.</p>
+<h3>Модель данных</h3>
+<pre><code>users(id, email UNIQUE, password_hash, created_at)
+tasks(id, user_id → users ON DELETE CASCADE, title, description,
+      status ∈ {todo,doing,done}, priority ∈ {low,medium,high},
+      due_date, created_at, updated_at)
+INDEX tasks_user_status_idx (user_id, status, created_at DESC)</code></pre>
+<h3>Ключевые потоки</h3>
+<ul>
+<li><b>Вход:</b> валидация → поиск по email → <code>bcrypt.compare</code> (для неизвестного email сравнивается фиктивный хэш, чтобы время ответа не выдавало аккаунты) → JWT на 7 дней в cookie.</li>
+<li><b>Запрос задач:</b> <code>requireAuth</code> проверяет подпись → SQL всегда с <code>WHERE user_id = $n</code>.</li>
+<li><b>Старт:</b> проверка конфигурации → ожидание БД (до 30 попыток) → идемпотентная схема → опциональный seed → <code>listen</code>.</li>
+</ul>
+</section>
+
+<section id="security">
+<h2>Безопасность</h2>
+<ul class="check">
+<li class="ok">bcrypt для паролей, единое сообщение об ошибке входа</li>
+<li class="ok"><code>HttpOnly</code> + <code>SameSite=Strict</code> cookie, <code>Secure</code> по флагу</li>
+<li class="ok">Параметризованный SQL, белый список полей в <code>PATCH</code></li>
+<li class="ok">CSP <code>default-src 'self'</code>, <code>nosniff</code>, <code>frame-ancestors 'none'</code></li>
+<li class="ok">Rate limit на аутентификацию, лимит тела запроса 10 КБ</li>
+<li class="ok">Рендер через <code>textContent</code>, без <code>innerHTML</code></li>
+<li class="ok">Контейнер работает от пользователя <code>node</code>; секретов в репозитории нет</li>
+</ul>
+</section>
+
+<section id="a11y">
+<h2>Доступность</h2>
+<p>Ссылка «Перейти к содержимому», <code>label</code> у каждого поля, ошибки в <code>role="alert"</code>, результат действий объявляется через <code>aria-live</code>, после переноса фокус возвращается на карточку, видимый <code>:focus-visible</code>, учтён <code>prefers-reduced-motion</code>. Автоматическая проверка — axe по WCAG 2.1 AA; ручную проверку скринридером ещё нужно пройти.</p>
+</section>
+
+<section id="testing">
+<h2>Тестирование</h2>
+<pre><code>npm ci &amp;&amp; npx playwright install chromium
+docker compose up -d
+BASE_URL=http://localhost:3000 npm run test:e2e</code></pre>
+<p>E2E-тесты покрывают регистрацию, вход и выход, сохранение сессии, неверный пароль, создание → перенос → удаление задачи, сохранение данных после перезагрузки, XSS в названии, изоляцию двух пользователей, 401 без сессии, заголовки и cookie, валидацию, управление только с клавиатуры и axe-аудит формы входа и доски. CI на каждый push: поиск секретов → E2E с PostgreSQL → сборка Docker Compose.</p>
+<p>Ручной прогон API на реальном PostgreSQL нашёл и закрыл баг: <code>DELETE</code> без тела отклонялся кодом 415.</p>
+</section>
+
+<section id="perf">
+<h2>Производительность</h2>
+<p>Замер <code>npm run perf</code>: 300 запросов на эндпоинт, 10 параллельных соединений, у пользователя 100 задач. Среда — песочница разработки без Docker, поэтому цифры ориентировочные; перемерьте на своей машине.</p>
+<div class="scroll"><table>
+<tr><th>Эндпоинт</th><th class="n">RPS</th><th class="n">p50, мс</th><th class="n">p95, мс</th><th class="n">p99, мс</th><th class="n">Ошибки</th></tr>
+<tr><td>GET /healthz</td><td class="n">391</td><td class="n">21.9</td><td class="n">41.8</td><td class="n">105.9</td><td class="n">0</td></tr>
+<tr><td>GET /api/tasks (100 задач)</td><td class="n">213</td><td class="n">44.5</td><td class="n">73.7</td><td class="n">83.5</td><td class="n">0</td></tr>
+<tr><td>POST /api/tasks</td><td class="n">341</td><td class="n">26.5</td><td class="n">50.7</td><td class="n">65.0</td><td class="n">0</td></tr>
+<tr><td>GET / (статика)</td><td class="n">356</td><td class="n">24.9</td><td class="n">44.7</td><td class="n">48.8</td><td class="n">0</td></tr>
+</table></div>
+<p>Цель — p95 API ниже 200 мс; выполняется с запасом. Lighthouse для экранов входа и доски ещё не снят. Для скорости: нет клиентской сборки и сторонних библиотек, gzip, кэш статики, индекс под основной запрос, пул соединений.</p>
+</section>
+
+<section id="hard">
+<h2>Сложные места</h2>
+<ol>
+<li><b>Изоляция данных.</b> Каждый запрос к задачам содержит <code>user_id</code> из проверенной сессии; чужой id даёт 404, а не 403, чтобы не раскрывать существование задачи. Проверено тестом с двумя пользователями.</li>
+<li><b>Динамический PATCH.</b> SQL собирается из белого списка полей после валидации, значения идут только параметрами.</li>
+<li><b>Фокус и screen reader.</b> После перерисовки доски фокус возвращается на перенесённую карточку, результат объявляется через <code>aria-live</code>.</li>
+<li><b>Старт в Docker.</b> Приложение ждёт готовности БД и само применяет идемпотентную схему.</li>
+</ol>
+</section>
+
+<section id="tradeoffs">
+<h2>Компромиссы</h2>
+<div class="scroll"><table>
+<tr><th>Решение</th><th>Выгода</th><th>Цена и когда пересмотреть</th></tr>
+<tr><td>Vanilla JS без сборки</td><td>нет build-шага, быстрая загрузка</td><td>ручная перерисовка; при росте перейти на фреймворк</td></tr>
+<tr><td>Кнопки вместо drag-and-drop</td><td>работает с клавиатуры и скринридером</td><td>менее эффектно; DnD можно добавить поверх кнопок</td></tr>
+<tr><td>JWT в HttpOnly cookie</td><td>нет таблицы сессий, JS не читает токен</td><td>нельзя отозвать сессию до истечения; нужны серверные сессии</td></tr>
+<tr><td>CSRF: SameSite=Strict + JSON</td><td>без токенов и состояния</td><td>нет защиты «в глубину» для старых браузеров</td></tr>
+<tr><td>Схема при старте</td><td>запуск без отдельных шагов</td><td>нет версий и откатов; дальше — node-pg-migrate</td></tr>
+<tr><td>Сырой SQL без ORM</td><td>прозрачные запросы, меньше зависимостей</td><td>больше ручного кода</td></tr>
+<tr><td>Публичный демо-аккаунт</td><td>работодатель входит сразу</td><td>в проде выключить <code>SEED_DEMO</code></td></tr>
+<tr><td>Rate limit в памяти</td><td>достаточно для одного инстанса</td><td>для реплик нужен Redis</td></tr>
+<tr><td>E2E вместо множества unit-тестов</td><td>риск в интеграции, а не в логике</td><td>медленнее; при росте логики добавить unit-слой</td></tr>
+</table></div>
+</section>
+
+<section id="audit">
+<h2>Release audit</h2>
+<p>Отмечено: сделано и проверено при разработке. Пустой кружок — выполнить перед релизом.</p>
+<ul class="check">
+<li class="ok">API: регистрация, вход, CRUD, изоляция пользователей, коды ошибок</li>
+<li class="ok">Заголовки безопасности, флаги cookie, проверка секретов</li>
+<li class="ok">Серверные замеры производительности</li>
+<li class="todo"><code>docker compose up --build</code> с нуля на чистой машине</li>
+<li class="todo">Зелёный <code>npm run test:e2e</code> и зелёный CI на <code>main</code></li>
+<li class="todo">Lighthouse для двух страниц; ручная проверка скринридером</li>
+<li class="todo"><code>npm audit --omit=dev</code> без high/critical</li>
+<li class="todo">Скриншоты (<code>npm run screenshots</code>), ссылки на демо и видео в README</li>
+<li class="todo">Релиз: <code>npm run release -- v1.0.0</code></li>
+</ul>
+</section>
+
+<section id="demo">
+<h2>Demo за 5 минут</h2>
+<ol class="timeline">
+<li><b>0:00 Постановка.</b> Проблема, решение, стек.</li>
+<li><b>0:30 Запуск.</b> <code>setup-env</code> и <code>docker compose up</code>, затем <code>curl /healthz</code>.</li>
+<li><b>1:15 Вход демо-аккаунтом.</b> Обзор доски, данные из PostgreSQL.</li>
+<li><b>2:00 Задачи.</b> Добавить, перенести в «Готово», удалить; обновить страницу — данные на месте.</li>
+<li><b>3:00 Клавиатура.</b> То же без мыши: Tab, Enter, фокус после действия, объявления.</li>
+<li><b>3:45 Изоляция и безопасность.</b> Второй пользователь не видит чужих задач; <code>curl</code> без cookie даёт 401.</li>
+<li><b>4:30 Итоги.</b> Зелёные тесты, метрики, компромиссы и план развития.</li>
+</ol>
+</section>
+
+<section id="repo">
+<h2>Репозиторий</h2>
+<pre><code>src/        сервер: app, auth, tasks, db, config
+public/     фронтенд: index.html, app.js, styles.css
+db/         schema.sql
+scripts/    setup-env, seed, perf, screenshots, check-secrets, release
+tests/e2e/  Playwright-тесты
+docs/       этот сайт и скриншоты</code></pre>
+<p>Подробные документы лежат в корне репозитория: <code>README.md</code>, <code>ARCHITECTURE.md</code>, <code>TRADEOFFS.md</code>, <code>PERFORMANCE.md</code>, <code>AUDIT.md</code>, <code>DEMO.md</code>, <code>AI_USED.md</code>. Проект подготовлен с помощью ИИ-ассистента; что проверено, а что нет, описано в <code>AI_USED.md</code>.</p>
+</section>
+
+<footer>WorkFlow · лицензия MIT</footer>
+</main>
+</div>
+</body>
+</html>
